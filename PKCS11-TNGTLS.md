@@ -20,13 +20,18 @@
 Here -DBUILD_TESTS=ON is optional, which required to test the library. In case of TNG legacy support required, can include -DATCA_TNG_LEGACY_SUPPORT=ON
 For more information about cryptoauthlib configuration, check https://github.com/MicrochipTech/cryptoauthlib/wiki/Configuration
 
+* You can build and install with following command also
+    ```Shell
+    $ sudo cmake --build . --target install
+    ```
+
 NOTE: 
-i)  If need to select particular device i2c address, can update ./lib/atca_cfgs.c file
-ii) if need to build a different configuration, can remove cmake cache and delete build directory. Then re-build the libary.
+i)  If need to select particular device i2c address, can update cryptoauthlib/lib/atca_cfgs.c file
+ii) if need to build a different configuration, can remove cmake cache and delete the content of the build directory and you are good to re-run the commands.
 
 ## Testing the Cryptoauthlib
 
-* The test application can found under ./test/
+* The test application can found under cryptoauthlib/test/
 ```Shell
 $ ./cryptoauth_test
 ```
@@ -44,9 +49,18 @@ $ info
 ```
 On successful execution of command, will display device revision number.
 
-## Configuration the cryptoauthlib PKCS11 Library
+## Testing the Cryptoauthlib PKCS#11 integration
 
-* The config file template is available under /var/lib/cryptoauthlib/slot.conf.tmpl and rename the file to 0.conf.
+Before testing the PKCS11 
+i) Make sure you have installed the relevant tools and software packages.
+Check PKCS11-Linux-Setup guide page:
+https://github.com/MicrochipTech/cryptoauthlib/wiki/PKCS11-Linux-Setup
+
+ii) Make sure the configuration is properly set. The file template is available under
+/varlib/cryptoauthlib/slot.conf.tmpl and rename the file to 0.conf
+
+Please note that if you select a Trust Platform device such as TFLXTLS or TNGTLS you should not define objects!
+
     ```
     # Set a label for this slot (optional)
     # will default to <slot>ABC so
@@ -76,17 +90,10 @@ On successful execution of command, will display device revision number.
     # Slot 15 is a public key
     #object = public,root,15
     ```
-Please note that if you select a Trust Platform device such as TFLXTLS or TNGTLS you should not define objects!
 
-Refer https://github.com/MicrochipTech/cryptoauthlib/wiki/Configuration for further configuration required
+NOTE: I2C bus id shall be added after the device address
 
-## Testing the Cryptoauthlib PKCS11
-
-Before testing the PKCS11 
-i) make sure you have installed the relevant tools and software packages.
-Check PKCS11-Linux-Setup guide page:
-https://github.com/MicrochipTech/cryptoauthlib/wiki/PKCS11-Linux-Setup
-
+if your pkcs#11 setup is correct now, you should be able to list your token.
 * List your token using the following command:
 ```Shell
 $ p11tool --list-tokens
@@ -95,23 +102,30 @@ $ p11tool --list-tokens
 * Output Example:
 <img src="images/pkcs11_list_token_output.png" height="300">
 
-* Getting the Public key of slot 0 using P11-Kit and decoding using OpenSSL
+* Getting the Public key of slot 0 using P11-Kit 
+```Shell
+$ p11tool --export-pubkey "pkcs11:token=MCHP;object=device;type=private" 
+```
+
+* Decoding the key with OpenSSL canbe done piping the two commands:
 ```Shell
 $ p11tool --export-pubkey "pkcs11:token=MCHP;object=device;type=private" | openssl pkey -pubin -text -noout
 ```
+### Using OpenSSL
 
-* Getting Public key using OpenSSL
+* OpenSSL can use directly the PCKS#11 engine. For example, the following command can be used to read the ECC public key of the given token:
 ```Shell
 $ openssl ec -engine pkcs11 -in "pkcs11:token=MCHP;object=device;type=private" -inform engine -pubin -noout -text
 ```
 
-* Creating CSR 
+* For creating a csr (ATECC608 stores certificates but here for simplicity we just use the file system) the following command can be used: 
 ```Shell
 $ openssl req -engine pkcs11 -key "pkcs11:token=MCHP;object=device;type=private" -keyform engine -new -text -noout -sha256 -subj "/CN=0123xxxxxxxxxxxx01_ATECC" 
 ```
-ATECC608 stores certificates but here for simplicity we just use the file system.
 
-Create a message.txt file to test a sign and verify commands using OpenSSL
+### ECDSA sign and verify of a message using OpenSSL command line:
+
+Create a message.txt file to test a sign and verify commands using OpenSSL. Use any txt editor such as vi or nano.
 * ECDSA Sign
 ```Shell
 $ openssl dgst -sha256 -engine pkcs11 -sign "pkcs11:token=MCHP;object=device;type=private" -keyform engine -out signature.der message.txt
@@ -122,13 +136,27 @@ $ openssl dgst -sha256 -engine pkcs11 -sign "pkcs11:token=MCHP;object=device;typ
 $ openssl dgst -sha256 -engine pkcs11 -verify "pkcs11:token=MCHP;object=device;type=private" -keyform engine -signature signature.der message.txt
 ```
 
-Verify the signature on host using device public key
-* Read device public key 
+* Output Example of sign and verify:
+<img src="images/ecdsa_sign_and_verify.png" height="300">
+
+You can modify slightly the message and show that the verify will fail. In this case openssl output is "Verification Failure"
+
+* The public key of the given device can be taken from the manifest fileor it can be extracted from the device usingthe following command:
 ```Shell
 $ openssl ec -engine pkcs11 -in "pkcs11:token=MCHP;object=device;type=private" -inform engine -pubin -pubout -out pub-key.pem
 ```
 
-* Verify on host
+* The public key can be read to double check from the device:
+```Shell
+$ openssl ec -engine pkcs11 -in "pkcs11:token=MCHP;object=device;type=private" -inform engine -pubin -pubout -noout -text
+```
+
+* Public key from saved file:
+```Shell
+$ openssl ec -in pub-key.pem -pubin -pubout -noout -text
+```
+
+* The pub-key.pem file can be used to verify the message on any other host using the following command:
 ```Shell
 $ openssl dgst -sha256 -verify pub-key.pem -signature signature.der message.txt
 ```
@@ -152,6 +180,10 @@ interface = i2c,0x6A,1
 device = ATECC608A-TNGTLS
 ```
 
+NOTE: The label configuration helps referring to the device in a much easier way, by just specifying ..."pkcs11:token=MCHP;ob... or any other string you want to use.
+
+ECC Key pair available on slot0 can be used as described in the previous sections.
+
 * Certificates can be accessible now using p11tool
 ```Shell
 $ p11tool --list-all-certs 'pkcs11:token=MCHP;type=cert'
@@ -161,12 +193,17 @@ or
 $ p11tool --list-all-certs 'pkcs11:manufacturer=Microchip%20Technology%20Inc'
 ```
 
-* Read signer certificate from device and decoding
+* Full certificate chain can be extracted with following command:
+```Shell
+$ p11tool --export-chain "pkcs11:token=MCHP;object=device;type=cert"
+```
+
+* Decoding the signer certificate
 ```Shell
 $ p11tool --export-stapled 'pkcs11:token=MCHP;object=signer;type=cert' | openssl x509 -text -noout
 ```
 
-* Read device certificate from device and decoding
+* Decoding the device certificate
 ```Shell
 $ p11tool --export-stapled 'pkcs11:token=MCHP;object=device;type=cert' | openssl x509 -text -noout
 ```
@@ -174,6 +211,7 @@ $ p11tool --export-stapled 'pkcs11:token=MCHP;object=device;type=cert' | openssl
 ## Connecting to the AWS Cloud using TNGTLS 
 
 ### AWS IoT Core example
+
 Install trustplatform design suite https://www.microchip.com/design-centers/security-ics/trust-platform
 
 * Create your manifest file 
