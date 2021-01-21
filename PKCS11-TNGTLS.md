@@ -183,7 +183,7 @@ or
 $ p11tool --list-all-certs 'pkcs11:manufacturer=Microchip%20Technology%20Inc'
 ```
 
-* Full certificate chain can be extracted with following command:
+Full certificate chain can be extracted with following command:
 ```Shell
 $ p11tool --export-chain "pkcs11:token=MCHP;object=device;type=cert"
 ```
