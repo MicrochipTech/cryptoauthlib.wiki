@@ -29,7 +29,7 @@
       2. [[TTI Getting Started]]
 5. [[PKCS11]]
    1. [[PKCS11 Prerequisites]]
-   2. [[PKCS11 & Trust Platform]]
+   2. [[PKCS11 TNGTLS]]
    3. [[PKCS11 Linux Setup]]
    4. [[PKCS11 Configuration Reference]]
    5. [[P11tool Reference]]
