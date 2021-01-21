@@ -98,6 +98,7 @@ List your token using the following command:
 $ p11tool --list-tokens
 ```
 Output Example:
+
 <img src="images/pkcs11_list_token_output.png" height="100">
 
 Getting the Public key of slot 0 using P11-Kit 
@@ -176,9 +177,9 @@ ECC Key pair available on slot0 can be used as described in the previous section
 Certificates can be accessible now using p11tool
 ```Shell
 $ p11tool --list-all-certs 'pkcs11:token=MCHP;type=cert'
-
+```
 or 
-
+```Shell
 $ p11tool --list-all-certs 'pkcs11:manufacturer=Microchip%20Technology%20Inc'
 ```
 
