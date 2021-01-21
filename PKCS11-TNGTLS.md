@@ -1,4 +1,7 @@
-#ATECC608 TNGTLS and PKCS#11 
+# ATECC608 TNGTLS and PKCS#11 
+
+This page provides a step by step guide on how to use TNGTLS pre-provisioned devices, from Microchip Trust Platform, with PKCS#11 in a linux environment.
+
 ## Build and Install cryptoauthlib with PKCS11 support
 
 * Clone Cryptoauthlib on Linux system
@@ -25,30 +28,37 @@ For more information about cryptoauthlib configuration, check https://github.com
     ```Shell
     $ sudo cmake --build . --target install
     ```
+Note: if you need to build a different configuration, you can remove cmake cache and delete the content of the build directory and you are good to re-run the commands.
 
-NOTE: 
-i)  If need to select particular device i2c address, can update cryptoauthlib/lib/atca_cfgs.c file
-ii) if need to build a different configuration, can remove cmake cache and delete the content of the build directory and you are good to re-run the commands.
+## Testing the I2C link
+
+* I2C Check
+To check if the i2c connection is working use the following command
+```Shell
+$ sudo i2cdetect -y 0
+```
+change the last digit with your bus number
 
 ## Testing the Cryptoauthlib
 
-* The test application can found under cryptoauthlib/test/
+* The test application can be found under cryptoauthlib/test/
 ```Shell
 $ ./cryptoauth_test
 ```
 
-* Select a device ATECC608, interface as i2c, bus number as 1 and address 6A (TNGTLS)
+Select a device ATECC608 and interface as i2c. You I2C bus number can be 2 or 1 depending on the hardware configuration. 
+The TNGTLS address is 0x6A (TNGTLS)
 ```Shell
-$ 608 -i i2c 1 -a 0x6A
+$ 608 -i i2c 2 -a 0x6A
 ```
 In Cryptoauthlib, default interface is USB HID. By providing interface, bus number and address
-will select proper interface and communicate with same.
+will select proper interface and communicate with the same.
 
 * Run info command to get device revision number
 ```Shell
 $ info 
 ```
-On successful execution of command, will display device revision number.
+On successful execution of command, it will display device revision number.
 
 ## Testing the Cryptoauthlib PKCS#11 integration
 
@@ -61,6 +71,7 @@ ii) Make sure the configuration is properly set. The file template is available 
 /varlib/cryptoauthlib/slot.conf.tmpl and rename the file to 0.conf
 
 Please note that if you select a Trust Platform device such as TFLXTLS or TNGTLS you should not define objects!
+Remember to set the correct bus number based on your hardware configuration
 
     ```
     # Set a label for this slot (optional)
@@ -72,27 +83,16 @@ Please note that if you select a Trust Platform device such as TFLXTLS or TNGTLS
     # hid,i2c,<address>
     # i2c,<address>,<bus>
     # spi,<select_line>,<baud>
-    interface = i2c,0x6A,1
+    interface = i2c,0x6A,0
 
     # Configure the device type - base part number (optional)
     # device = ATECC608A-TFLXTLS
     device = ATECC608A-TNGTLS
 
-    #Configure open slots for additional pkcs11 objects (optional)
-    #freeslots = 1,2,3
-
-    # Manually configure keys into device locations (slots/handles)
-    # Slot 0 is the primary private key
-    #object = private,device,0
-    # Slot 10 is the certificate data for the device’s pub key
-    #object = certificate,device,10
-    # Slot 12 is the intermediate/signer certificate data
-    #object = certificate,signer,12
-    # Slot 15 is a public key
-    #object = public,root,15
     ```
-
-NOTE: I2C bus id shall be added after the device address
+NOTES: 
+* The label configuration helps referring to the device in a much easier way, by just specifying ..."pkcs11:token=MCHP;ob... or any other string you want to use.
+* I2C bus id shall be added after the device address
 
 if your pkcs#11 setup is correct now, you should be able to list your token.
 * List your token using the following command:
@@ -138,11 +138,18 @@ $ openssl dgst -sha256 -engine pkcs11 -verify "pkcs11:token=MCHP;object=device;t
 ```
 
 * Output Example of sign and verify:
-<img src="images/ecdsa_sign_and_verify.png" height="300">
+```Shell
+engine "pks11" set.
+Verified OK
+```
 
-You can modify slightly the message and show that the verify will fail. In this case openssl output is "Verification Failure"
+You can modify slightly the message and show that the verify will fail. In this case openssl output is: 
+```Shell
+engine "pks11" set.
+Verification Failure
+```
 
-* The public key of the given device can be taken from the manifest fileor it can be extracted from the device usingthe following command:
+* The public key of the given device can be taken from the manifest file or it can be extracted from the device usingthe following command:
 ```Shell
 $ openssl ec -engine pkcs11 -in "pkcs11:token=MCHP;object=device;type=private" -inform engine -pubin -pubout -out pub-key.pem
 ```
@@ -164,24 +171,8 @@ $ openssl dgst -sha256 -verify pub-key.pem -signature signature.der message.txt
 
 ## Reading Certificates from TNGTLS device using PKCS11
 
-* Set the PKCS11 configuration properly for TNGTLS device in 0.conf file
-```
-# Set a label for this slot (optional)
-# will default to <slot>ABC so
-# 0.conf will have a default label 00ABC
-label = MCHP
-
-# Configure the device interface for an enabled HAL
-# hid,i2c,<address>
-# i2c,<address>,<bus>
-# spi,<select_line>,<baud>
-interface = i2c,0x6A,1
-
-# Configure the device type - base part number (optional)
-device = ATECC608A-TNGTLS
-```
-
-NOTE: The label configuration helps referring to the device in a much easier way, by just specifying ..."pkcs11:token=MCHP;ob... or any other string you want to use.
+Make sure you set the PKCS11 configuration properly for TNGTLS device in 0.conf file
+Specifically make sure you are using device = ATECC608A-TNGTLS
 
 ECC Key pair available on slot0 can be used as described in the previous sections.
 
@@ -223,21 +214,48 @@ Run /TrustnGO/05_cloud_connect/notebook/aws/TNGTLS_aws_connect.ipynb jupyter not
 
 On successful aws cli configure, will provide iot endpoint address, which will be used later here.
 
+If you don't have a Manifest file you can also provision the IoT thing and certificate manually using the IAM web interface of AWS IoT Core.
+This second approach is recommended only for proof of concept purposes. Uploading the Manifest file is by far more scalable.
+
 The command suggested by AWS team is available here: 
 https://docs.aws.amazon.com/iot/latest/developerguide/http.html#codeexample 
 https://docs.aws.amazon.com/it_it/iot/latest/developerguide/protocols.html#protocol-port-mapping 
 
-* Get the certificate for server authentication
+This connection test is based on HTTPS APIs, supported by AWS IoT Core.
+You can use either wget or cURL to perform this test, depending on your linux setup.
+
+* Get the CA certificate for server authentication
+```Shell
+$ wget https://www.amazontrust.com/repository/AmazonRootCA3.pem
+```
+or
+```Shell
 $ curl https://www.amazontrust.com/repository/AmazonRootCA3.pem --output AmazonRootCA3.pem
+```
 
-Notes about SNI:
-https://docs.aws.amazon.com/it_it/iot/latest/developerguide/protocols.html#protocol-port-mapping 
-https://hacksbrain.com/2018/08/27/testing-sni-enabled-servers-with-curl/ 
+TNGTLS device certificate is signed by an intermediate Signer and by a Root CA generated internally by Microchip.
+Different AWS users may use different devices signed by the same CA in different WAS IoT Core accounts.
+This scenario is supported by AWS IoT Core thanks to the Multi Account Registration feature.
+In order to make sure that the front-end servers of AWS route your request to Your account and properly accept the TLS mutual handshake you need to specify the endpoint URL using SNI.
+Notes about SNI can be found here: https://docs.aws.amazon.com/it_it/iot/latest/developerguide/protocols.html#protocol-port-mapping 
 
-Make sure that the publish command is in line with the policy assigned to the thing. In this case we used a simple “open all” policy applicable for testing purposes (see example below).
-<img src="images/tngtls_policy.png" height="300">
+wget handles SNI transparently in all requests, instead cURL requires to use the --resolve option.
+The two examples below show how you can post a message in AWS IoT Core using HTTPS APIs and TLS mutual authentication.
 
-* To Publish message to AWS IoT Cloud using PKCS11
+Make sure that the publish command is in line with the policy assigned to the thing. In this case we used a simple “open all” policy applicable for testing purposes ONLY.
+It's up to you to post on the allowed topic and in line with the configured topics.
+
+* To Publish message to AWS IoT Cloud using PKCS11 and wget use
+```Shell
+# Replace iot_endpoint with actual iot endpoint address (got in previous step)
+$ wget "https://<iot_endpoint>:8443/topics/test/topic?qos=1" \
+  --ca-cert=./AmazonRootCA3.pem \
+  --certificate="pkcs11:token=MCHP;object=device;type=cert" \
+  --private-key="pkcs11:token=MCHP;object=device;type=private" \
+  --post-data="{ \"message\": \"Hello, world\" }"
+```
+
+* To Publish message to AWS IoT Cloud using PKCS11 and cURL use
 ```Shell
 # Replace iot_endpoint with actual iot endpoint address (got in previous step)
 $ curl --verbose --tlsv1.2 \
@@ -250,36 +268,8 @@ $ curl --verbose --tlsv1.2 \
     https://<iot_endpoint>:8443/topics/test/topic?qos=1
 ```
 
-* Example output:
-<img src="images/tngtls_publish_msg_output.png" height="300">
+Replace <iot_endpoint> with your enpoint address.
 
-* On AWS web console
+* On AWS web console you should see:
 <img src="images/tngtls_aws_web_console.png" height="300">
 
-## Hardware setup details
-
-* I2C Check
-Checking the i2c connection is working
-TFLX device example
-```Shell
-$ sudo i2cdetect -y 1
-     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
-00:          -- -- -- -- -- -- -- -- -- -- -- -- --
-10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
-20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
-30: -- -- -- -- -- -- 36 -- -- -- -- -- -- -- -- --
-40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
-50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
-60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
-70: -- -- -- -- -- -- -- --
-```
-
-* Note on atca_cfgs.c
-The bus number is not in the text configuration files yet so to change that you have to change the default in atca_cfgs.c. This setting is not required, the bus and address can be specified as per previous paragraphs.
-
-* Trust Platform I2C addresses
-On a spi the i2c bus should be set to 1, default is instead set to 2 (see following picture).
-Also, the slave address shall be changed if you are using pre-provisioned devices, example:
-•	TNGTLS		0x6A		0x35 = 0011 0101 << 0110 1010 = 0x6A
-•	TFLX		0x6C		0x36 = 0011 0110 << 0110 1100 = 0x6C
-•	TCUSTOM		0xC0
