@@ -32,7 +32,6 @@ Note: if you need to build a different configuration, you can remove cmake cache
 
 ## Testing the I2C link
 
-* I2C Check
 To check if the i2c connection is working use the following command
 ```Shell
 $ sudo i2cdetect -y 0
@@ -88,7 +87,6 @@ Remember to set the correct bus number based on your hardware configuration
     # Configure the device type - base part number (optional)
     # device = ATECC608A-TFLXTLS
     device = ATECC608A-TNGTLS
-
     ```
 NOTES: 
 * The label configuration helps referring to the device in a much easier way, by just specifying ..."pkcs11:token=MCHP;ob... or any other string you want to use.
@@ -101,7 +99,7 @@ $ p11tool --list-tokens
 ```
 
 * Output Example:
-<img src="images/pkcs11_list_token_output.png" height="300">
+<img src="images/pkcs11_list_token_output.png" height="100">
 
 * Getting the Public key of slot 0 using P11-Kit 
 ```Shell
