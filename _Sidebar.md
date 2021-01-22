@@ -4,7 +4,7 @@
    2. [[Harmony 3]]
       1. [[TA100 Support]]
 3. [[Architecture]]
-   1. [[Upgrading to v3.2]]
+   1. [[Upgrading to v3.3]]
    2. [[Device Support]]
       1. [[SHA Support]]
       2. [[ECC Support]]
