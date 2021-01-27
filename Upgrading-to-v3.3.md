@@ -9,14 +9,8 @@ to v3.3 one should skip right to the updated porting documentation v3.3 and skip
 migration.
  
 
-## API changes between v3.2.x and v3.3.x
+API changes between v3.2.x and v3.3.x
 -----------------------------------------------
-
-### Inclusive language updates
-
-Some structures and their elements had updates to reflect industry recommendations and
-corporate values. All the changes other than those to the structure `ATCAIfaceCfg` should
-be transparent to library integrations
 
 ### HAL changes
 
@@ -51,3 +45,8 @@ specific logic has been moved into the library the application should instead ca
 atcab_wakeup, atcab_idle, atcab_sleep functions which will perform the proper operation
 for a given device.
 
+### Inclusive language updates
+
+Some structures and their elements had updates to reflect industry recommendations and
+corporate values. All the changes other than those to the structure `ATCAIfaceCfg` should
+be transparent to library integrations
