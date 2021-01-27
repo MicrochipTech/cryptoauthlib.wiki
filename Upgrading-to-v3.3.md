@@ -3,9 +3,9 @@ that will need to evaluated and potentially adjusted in the application. The big
 is the HAL implementation requiring a modification to adjust behavior to match the expected
 behavior of the interface in v3.3.x.
 
-The previous version of this document was [[Upgrading to v3.2]] for users migrating from an
+The previous version of this document was "[[Upgrading to v3.2]]" for users migrating from an
 earlier version (anything prior to v3.1.x). If migrating from one of these earlier versions
-to v3.3 one should skip right to the updated porting documentation v3.3 and skip the v3.2
+to v3.3 one should jump right to the updated porting documentation v3.3 and skip the v3.2
 migration.
  
 
@@ -15,7 +15,7 @@ API changes between v3.2.x and v3.3.x
 ### HAL changes
 
 The HAL interfaces have been simplified by moving device specific protocol logic from the
-HAL implemention and keeping it with the core library. This means the hal only has to 
+HAL implementation and keeping it with the core library. This means the hal only has to 
 perform the basic steps to open and configured the peripheral and then to send/receive 
 bytes or drive the i/o line.
 
