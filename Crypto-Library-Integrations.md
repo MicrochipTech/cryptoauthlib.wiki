@@ -6,7 +6,7 @@ Cryptoauthlib has many cryptographic and TLS/SSL integrations available.
 | ----------| --------- | ------------------ | ------ |
 | mbedTLS | Direct - Included with cryptoauthlib | Microchip | Enable with ATCA_MBEDTLS |
 | WolfSSL | Direct - Included with WolfSSL | WolfSSL | |
-| OpenSSL | PKCS11 via [libp11](https://github.com/OpenSC/libp11) | Community Supported   | |
+| OpenSSL | PKCS11 via [libp11](https://github.com/OpenSC/libp11) | Community Supported   | See [[PKCS11]] for more details |
 
 ## Crypto library integration into cryptoauthlib
 
