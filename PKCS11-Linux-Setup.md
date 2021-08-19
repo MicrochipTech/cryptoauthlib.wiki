@@ -43,7 +43,7 @@ provider. These instructions are for commonly available Linux systems with packa
 * Install the build dependencies for the system:
     ```Shell
     # Debian like systems
-    $ sudo apt-get install cmake udev-dev
+    $ sudo apt-get install cmake libudev-dev
     ```
     ```Shell
     # RPM based systems
