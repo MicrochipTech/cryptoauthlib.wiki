@@ -24,6 +24,7 @@ cmake --build .
 * BUILD_TESTS (default off) - Create the Test Application
 * ATCA_PRINTF (default off) - Enable Debug print statements in library
 * ATCA_BUILD_SHARED_LIBS (default on) - Builds cryptoauthlib as a shared library (.dll/.so)
+* ATCA_USE_ATCAB_FUNCTIONS (default off) - Includes atcab_ function entrypoints in a shared library. Required for python integration
 
 #### HAL Options
 * ATCA_HAL_KIT_HID (default off) - Include the HID HAL Driver
