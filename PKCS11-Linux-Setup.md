@@ -3,10 +3,29 @@
 These instructions are for building, installing and configuring cryptoauthlib as a pkcs11
 provider. These instructions are for commonly available Linux systems with package managers.
 
+**IMPORTANT NOTICE**
+```
+Linux does not support baud rate switching for I2C which means the only supported I2C clock
+frequency for cryptoauth devices is 100kHz. USING ANY OTHER FREQUENCY CONFIGURATION WILL NOT WORK.
+
+Use with other devices on the same I2C channel may be unreliable when using the following devices:
+ATSH204A, ATSHA206A, ATECC508A, ATECC608A
+
+The following devices may be used with other I2C devices on the same channel:
+ATECC608B, ECC204
+
+When automatic low power modes are enabled (all devices prefixed with AT and optional for ECC204)
+the user will have to manage access to the the i2c device so operations with the cryptoauth parts
+are not interrupted.
+
+If one is not able to ensure exclusive access to the i2c device during operations with the
+cryptoauth component then they should provide it with an exclusive i2c channel for reliable
+operation
+```
 
 ## Update libp11 on the system. The version should be at minimum 0.4.10
 
-* Install the build dependendencies for the system:
+* Install the build dependencies for the system:
     ```Shell
     # Debian like systems
     $ sudo apt-get build-dep libengine-pkcs11-openssl1.1
