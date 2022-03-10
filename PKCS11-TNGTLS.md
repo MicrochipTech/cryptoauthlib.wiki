@@ -2,32 +2,48 @@
 
 This page provides a step by step guide on how to use TNGTLS pre-provisioned devices, from Microchip Trust Platform, with PKCS#11 in a linux environment.
 
+**IMPORTANT NOTICE**
+```
+Linux does not support baud rate switching for I2C which means the only supported I2C clock
+frequency for cryptoauth devices is 100kHz. USING ANY OTHER FREQUENCY CONFIGURATION WILL NOT WORK.
+
+Use with other devices on the same I2C channel may be unreliable when using the following devices:
+ATSH204A, ATSHA206A, ATECC508A, ATECC608A
+
+The following devices may be used with other I2C devices on the same channel:
+ATECC608B, ECC204
+
+When automatic low power modes are enabled (all devices prefixed with AT and optional for ECC204)
+the user will have to manage access to the the i2c device so operations with the cryptoauth parts
+are not interrupted.
+
+If one is not able to ensure exclusive access to the i2c device during operations with the
+cryptoauth component then they should provide it with an exclusive i2c channel for reliable
+operation
+```
+
 ## Build and Install cryptoauthlib with PKCS11 support
 
 Clone Cryptoauthlib on Linux system
 
-    * Get the latest version of cryptoauthlib 
-    ```Shell
     $ git clone https://github.com/MicrochipTech/cryptoauthlib.git
-    ```
 
-Build the Cryptoauthlib
-    ```Shell
+Build Cryptoauthlib
+
     $ cd cryptoauthlib
     $ mkdir build
     $ cd build
     $ cmake -DBUILD_TESTS=ON -DATCA_HAL_I2C=ON -DATCA_PKCS11=ON -DATCA_TNGTLS_SUPPORT=ON -DATCA_ATECC608A_SUPPORT=ON -DATCA_OPENSSL=ON ../         
     $ cmake --build .
     $ sudo make install
-    ```
 
 Here -DBUILD_TESTS=ON is optional, which required to test the library. In case of TNG legacy support required, can include -DATCA_TNG_LEGACY_SUPPORT=ON
 For more information about cryptoauthlib configuration, check https://github.com/MicrochipTech/cryptoauthlib/wiki/Configuration
 
 You can build and install with following command also
-    ```Shell
+
     $ sudo cmake --build . --target install
-    ```
+
 Note: if you need to build a different configuration, you can remove cmake cache and delete the content of the build directory and you are good to re-run the commands.
 
 ## Testing the I2C link
