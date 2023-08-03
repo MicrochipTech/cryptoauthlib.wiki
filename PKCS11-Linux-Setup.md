@@ -78,7 +78,7 @@ operation
 * Rerun the build configuration tools:
     ```Shell
     $ cd cryptoauthlib
-    $ cmake .
+    $ cmake -DATCA_PKCS11=ON .
     ```
 
 * Build the library:
