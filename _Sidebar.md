@@ -33,7 +33,6 @@
    3. [[PKCS11 Linux Setup]]
    4. [[PKCS11 Configuration Reference]]
    5. [[P11tool Reference]]
-   6. [[OpenSSL Reference]]
 6. [[OpenSSL]]
    1. [[OpenSSL Integration]]
    2. [[OpenSSL-1.x Reference]]
