@@ -26,24 +26,28 @@ operation
 
 Clone Cryptoauthlib on Linux system
 
+    * Get the latest version of cryptoauthlib 
+    ```Shell
     $ git clone https://github.com/MicrochipTech/cryptoauthlib.git
+    ```
 
-Build Cryptoauthlib
-
+Build the Cryptoauthlib
+    ```Shell
     $ cd cryptoauthlib
     $ mkdir build
     $ cd build
     $ cmake -DBUILD_TESTS=ON -DATCA_HAL_I2C=ON -DATCA_PKCS11=ON -DATCA_TNGTLS_SUPPORT=ON -DATCA_ATECC608A_SUPPORT=ON -DATCA_OPENSSL=ON ../         
     $ cmake --build .
     $ sudo make install
+    ```
 
 Here -DBUILD_TESTS=ON is optional, which required to test the library. In case of TNG legacy support required, can include -DATCA_TNG_LEGACY_SUPPORT=ON
 For more information about cryptoauthlib configuration, check https://github.com/MicrochipTech/cryptoauthlib/wiki/Configuration
 
 You can build and install with following command also
-
+    ```Shell
     $ sudo cmake --build . --target install
-
+    ```
 Note: if you need to build a different configuration, you can remove cmake cache and delete the content of the build directory and you are good to re-run the commands.
 
 ## Testing the I2C link

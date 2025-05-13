@@ -38,3 +38,10 @@ configuration files. Enable for embedded applications without filesystems.
 
    This configures the memory allocated for caching the attribute search structure that is provided to the library when an application is performing an object find api call.
 
+- **PKCS11_508_SUPPORT** (Default: enabled)
+
+   Compile in ATECC508A support into pkcs11 initialization. If both 508A & 608A support is enabled the library will attempt to detect which device is attached and reinitialize cryptoauthlib properly for the detected device. If only one device is expected to be supported then only the specific define needs to be enabled and will therefore disable this detection logic.
+
+- **PKCS11_608_SUPPORT** (Default: enabled)
+
+   Compile in ATECC608A support into pkcs11 initialization. If both 508A & 608A support is enabled the library will attempt to detect which device is attached and reinitialize cryptoauthlib properly for the detected device. If only one device is expected to be supported then only the specific define needs to be enabled and will therefore disable this detection logic.

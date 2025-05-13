@@ -36,5 +36,6 @@
    6. [[OpenSSL Reference]]
 6. [[OpenSSL]]
    1. [[OpenSSL Integration]]
-   2. [[OpenSSL Reference]]
-   3. [[OpenSSL and ATECC Sign Verify]]
+   2. [[OpenSSL-1.x Reference]]
+   3. [[OpenSSL-3.x Reference]]
+   4. [[OpenSSL and ATECC Sign Verify]]
