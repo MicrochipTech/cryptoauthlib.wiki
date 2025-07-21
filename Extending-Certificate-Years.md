@@ -127,7 +127,7 @@ Check whether the patch has been applied successfully
 
 ### 2. Rebuild cryptoauthlib 
 
-[Refer Configuration Page](Configuration.md) for details to build CAL as per your existing build configuration 
+[Refer Configuration Page](https://github.com/MicrochipTech/cryptoauthlib/wiki/Configuration) for details to build CAL as per your existing build configuration 
 
 ---
 
