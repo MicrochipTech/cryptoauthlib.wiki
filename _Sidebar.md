@@ -8,7 +8,7 @@
 - [X.509 Certificate Handling](X509-Certificates-Handling)
   - [Extension of Certificate Years Validity](Extending-Certificate-Years)
 - [Testing](Testing)
-- [Applications]
+- Applications
   - [Greengrass HSI](Greengrass-HSI)
   - [Secure Element for LoRaWAN TTI Join Server](Secure-Element-for-LoRaWAN-TTI-Join-Server)
     - [TTI Overview](TTI-Overview)
@@ -18,7 +18,7 @@
   - [PKCS11 Linux Setup](PKCS11-Linux-Setup)
   - [PKCS11 Configuration Reference](PKCS11-Configuration-Reference)
   - [P11tool Reference](P11tool-Reference)
-- [OpenSSL]
+- OpenSSL
   - [OpenSSL-1.x Reference](OpenSSL-1.x-Reference)
   - [OpenSSL-3.x Reference](OpenSSL-3.x-Reference)
   - [OpenSSL and ATECC Sign Verify](OpenSSL-and-ATECC-Sign-Verify)
