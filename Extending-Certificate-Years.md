@@ -2,7 +2,8 @@
 
 # Introduction
 
-Crypto Authentication devices currently support compressed certificates with encoded issue years and expiry years, but only up to the year **2031**. The ``cryptoauthlib`` aka ``CAL`` library has updated (with **CALv3.7.5** release) the compressed certificate format to extend support for certificate issue and expiry years *beyond the year 2031*.  
+Secure element ICs provisioned with compressed certificates after the year **2031** will be incompatible with CryptoAuthLib versions earlier than 3.7.5.
+To ensure compatibility and proper functionality, it is recommended to use CryptoAuthLib version 3.7.5 or later.
 
 This section details the required changes and provides guidance on updating ``cryptoauthlib`` to use the upgraded format.
 
