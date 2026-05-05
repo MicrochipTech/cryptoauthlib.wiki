@@ -50,7 +50,3 @@ cmake --build .
 * ATCA_ATSHA204A_SUPPORT (default on) - Include support for ATSHA204A device
 * ATCA_ATECC508A_SUPPORT (default on) - Include support for ATECC508A device
 * ATCA_ATECC608A_SUPPORT (default on) - Include support for ATECC608A device
-* ATCA_TA100_SUPPORT (default off) - Include support for TA100 device
-
-#### TA Specific Options
-* ATCA_TA100_AES_AUTH_SUPPORT - Include Encrypted (GCM) and CMAC Auth session support
